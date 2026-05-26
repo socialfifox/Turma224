@@ -208,6 +208,7 @@ const builder = $("#pc-builder");
 const formMessage = $("#form-message");
 const searchProviderSelect = $("#search-provider");
 const searchProviderNote = $("#search-provider-note");
+const activeProvider = $("#active-provider");
 const selections = Object.fromEntries(categories.map((category) => [category.id, category.selected]));
 let storageSelections = [selections.storage];
 let customProductCounter = 0;
@@ -383,6 +384,22 @@ function productSearchLink(product) {
   return selectedSearchProvider().link(product);
 }
 
+function loadSavedSearchProvider() {
+  try {
+    return localStorage.getItem("224do25-search-provider");
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveSearchProvider(providerId) {
+  try {
+    localStorage.setItem("224do25-search-provider", providerId);
+  } catch (error) {
+    // The selected provider still works for the current page session.
+  }
+}
+
 function chosenProducts() {
   const chosen = categories
     .filter((category) => category.id !== "storage")
@@ -496,6 +513,7 @@ function updateBudget() {
   $("#adjustment").textContent = currency.format(adjustment);
   $("#total").textContent = currency.format(total);
   searchProviderNote.textContent = searchProvider.description;
+  activeProvider.textContent = searchProvider.label;
 
   const check = assessConfiguration();
   if (check.problems.length) {
@@ -734,6 +752,10 @@ function resetConfiguration() {
 renderCategories();
 updateCatalogStats();
 $("#year").textContent = new Date().getFullYear();
+const savedSearchProvider = loadSavedSearchProvider();
+if (savedSearchProvider && searchProviders[savedSearchProvider]) {
+  searchProviderSelect.value = savedSearchProvider;
+}
 builder.addEventListener("change", (event) => {
   if (event.target.matches(".category-select")) {
     selections[event.target.id] = event.target.value;
@@ -768,7 +790,10 @@ builder.addEventListener("click", (event) => {
   }
 });
 marginSelect.addEventListener("change", updateBudget);
-searchProviderSelect.addEventListener("change", updateBudget);
+searchProviderSelect.addEventListener("change", () => {
+  saveSearchProvider(searchProviderSelect.value);
+  updateBudget();
+});
 $("#reset-config").addEventListener("click", resetConfiguration);
 $("#download-budget").addEventListener("click", downloadBudgetPdf);
 $("#client-form").addEventListener("submit", (event) => {

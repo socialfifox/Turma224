@@ -492,6 +492,14 @@ option { background: #071a35; }
 }
 .shopping-note strong { display: block; margin-bottom: 3px; color: var(--blue); }
 .shopping-note span { color: var(--muted); }
+.shopping-note .active-provider {
+  margin: 0 0 7px;
+  color: var(--muted);
+}
+.shopping-note .active-provider strong {
+  display: inline;
+  color: var(--yellow);
+}
 .search-provider {
   display: flex;
   align-items: center;
