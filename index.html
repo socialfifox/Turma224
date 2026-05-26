@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="PCBuild Orcamentos: configure um computador completo, confira compatibilidade e gere um orcamento para o cliente."
+    />
+    <title>PCBuild | Monte o PC ideal para seu cliente</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav container" aria-label="Menu principal">
+        <a class="brand" href="#inicio" aria-label="PCBuild - inicio">
+          <span class="brand-mark">PC</span>
+          <span>Build<span class="accent">Or&ccedil;a</span></span>
+        </a>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span><span></span><span class="sr-only">Abrir menu</span>
+        </button>
+        <div class="nav-links" id="nav-links">
+          <a href="#configurador">Configurar PC</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a class="nav-button" href="#orcamento">Resumo do or&ccedil;amento</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="inicio">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Projeto de arquitetura de computadores</p>
+            <h1>Monte um PC completo e gere o or&ccedil;amento do cliente.</h1>
+            <p class="lead">
+              Selecione cada componente, perif&eacute;rico e servi&ccedil;o. O sistema soma
+              os custos e avisa quando uma combina&ccedil;&atilde;o precisa ser corrigida.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#configurador">Come&ccedil;ar montagem</a>
+              <a class="button ghost" href="#como-funciona">Ver etapas</a>
+            </div>
+          </div>
+          <div class="dashboard" aria-label="Recursos disponiveis">
+            <div class="dashboard-top">
+              <span class="status-dot"></span>
+              Cat&aacute;logo pronto para or&ccedil;ar
+            </div>
+            <div class="dashboard-number"><strong id="product-count">180</strong> op&ccedil;&otilde;es</div>
+            <div class="dashboard-grid">
+              <div><b id="category-count">18</b><small>Categorias</small></div>
+              <div><b>Auto</b><small>C&aacute;lculo</small></div>
+              <div><b>Check</b><small>Compatibilidade</small></div>
+            </div>
+            <p>Pe&ccedil;as internas, sistema, perif&eacute;ricos e montagem inclusos.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="steps-section" id="como-funciona">
+        <div class="container steps">
+          <article><span>01</span><h2>Escolha as pe&ccedil;as</h2><p>10 op&ccedil;&otilde;es por item para atender diferentes perfis.</p></article>
+          <article><span>02</span><h2>Valide o conjunto</h2><p>Soquete, RAM, fonte e v&iacute;deo s&atilde;o conferidos automaticamente.</p></article>
+          <article><span>03</span><h2>Apresente ao cliente</h2><p>Resumo completo com total, links de compra e PDF para download.</p></article>
+        </div>
+      </section>
+
+      <section class="builder section" id="configurador">
+        <div class="container builder-heading">
+          <div>
+            <p class="eyebrow">Configurador</p>
+            <h2>Tudo que um PC do zero precisa</h2>
+          </div>
+          <p class="muted">
+            Valores simulados para fins acad&ecirc;micos. Consulte disponibilidade e pre&ccedil;os
+            reais antes de fechar a compra.
+          </p>
+        </div>
+        <div class="container builder-layout">
+          <section class="parts-panel" id="pc-builder">
+            <div class="parts-toolbar">
+              <p><strong>Selecione os itens</strong><small>Obrigat&oacute;rios e complementares</small></p>
+              <button class="text-button" id="reset-config" type="button">Restaurar sugest&atilde;o</button>
+            </div>
+            <div class="categories" id="categories"></div>
+          </section>
+
+          <aside class="summary-card" id="orcamento">
+            <p class="eyebrow">Or&ccedil;amento</p>
+            <h2>Resumo do cliente</h2>
+            <div class="compatibility ok" id="compatibility" role="status">
+              <strong>Configura&ccedil;&atilde;o pronta</strong>
+              <span>Selecione pe&ccedil;as para atualizar a an&aacute;lise.</span>
+            </div>
+            <ul class="selected-items" id="selected-items"></ul>
+            <div class="shopping-note" id="shopping-note">
+              <strong>Links autom&aacute;ticos para comparar pre&ccedil;os</strong>
+              <span>Cada pe&ccedil;a inclui uma busca no Google Shopping para comparar ofertas atuais antes da compra.</span>
+            </div>
+            <div class="price-lines">
+              <p><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></p>
+              <p><span>Margem/ajuste</span><strong id="adjustment">R$ 0,00</strong></p>
+              <label>
+                Margem comercial
+                <select id="margin">
+                  <option value="0">Sem margem</option>
+                  <option value="5">5%</option>
+                  <option value="10" selected>10%</option>
+                  <option value="15">15%</option>
+                  <option value="20">20%</option>
+                </select>
+              </label>
+              <p class="grand-total"><span>Total</span><strong id="total">R$ 0,00</strong></p>
+            </div>
+            <form class="client-form" id="client-form">
+              <h3>Dados para apresenta&ccedil;&atilde;o</h3>
+              <label>Cliente <input id="client-name" type="text" placeholder="Nome do cliente" required /></label>
+              <label>Observa&ccedil;&atilde;o <textarea id="client-note" rows="2" placeholder="Uso: estudos, gamer, escrit&oacute;rio..."></textarea></label>
+              <button class="button primary" type="submit">Gerar e baixar PDF</button>
+              <button class="button outline" id="download-budget" type="button">Baixar PDF novamente</button>
+              <p class="form-message" id="form-message" aria-live="polite"></p>
+            </form>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-row">
+        <div class="brand"><span class="brand-mark">PC</span><span>Build<span class="accent">Or&ccedil;a</span></span></div>
+        <p>Projeto acad&ecirc;mico de or&ccedil;amento e arquitetura de computadores.</p>
+        <p>&copy; <span id="year"></span></p>
+      </div>
+    </footer>
+  </body>
+</html>
