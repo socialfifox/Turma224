@@ -206,6 +206,8 @@ const compatibility = $("#compatibility");
 const marginSelect = $("#margin");
 const builder = $("#pc-builder");
 const formMessage = $("#form-message");
+const searchProviderSelect = $("#search-provider");
+const searchProviderNote = $("#search-provider-note");
 const selections = Object.fromEntries(categories.map((category) => [category.id, category.selected]));
 let storageSelections = [selections.storage];
 let customProductCounter = 0;
@@ -360,9 +362,25 @@ function storageUse() {
   }), { m2: 0, sata: 0 });
 }
 
-function googleShoppingLink(product) {
-  const query = `comprar ${product.name}`;
-  return `https://www.google.com/search?tbm=shop&hl=pt-BR&q=${encodeURIComponent(query)}`;
+const searchProviders = {
+  google: {
+    label: "Google Shopping",
+    description: "Cada pe\u00e7a inclui uma busca no Google Shopping para comparar ofertas atuais.",
+    link: (product) => `https://www.google.com/search?tbm=shop&hl=pt-BR&q=${encodeURIComponent(`comprar ${product.name}`)}`,
+  },
+  paraguai: {
+    label: "Compras Paraguai",
+    description: "Cada pe\u00e7a inclui uma busca no Compras Paraguai para comparar lojas e valores dispon\u00edveis.",
+    link: (product) => `https://www.comprasparaguai.com.br/busca/?q=${encodeURIComponent(product.name)}`,
+  },
+};
+
+function selectedSearchProvider() {
+  return searchProviders[searchProviderSelect.value] || searchProviders.google;
+}
+
+function productSearchLink(product) {
+  return selectedSearchProvider().link(product);
 }
 
 function chosenProducts() {
@@ -459,6 +477,7 @@ function assessConfiguration() {
 
 function updateBudget() {
   const chosen = chosenProducts();
+  const searchProvider = selectedSearchProvider();
   const subtotal = chosen.reduce((sum, { product }) => sum + product.price, 0);
   const margin = Number(marginSelect.value);
   const adjustment = subtotal * (margin / 100);
@@ -469,13 +488,14 @@ function updateBudget() {
       <span>${label}<small>${escapeHTML(product.name)}</small></span>
       <span class="item-price">
         <strong>${currency.format(product.price)}</strong>
-        ${searchable ? `<a class="shopping-link" href="${googleShoppingLink(product)}" target="_blank" rel="noopener noreferrer">Comparar ofertas no Google Shopping</a>` : ""}
+        ${searchable ? `<a class="shopping-link" href="${productSearchLink(product)}" target="_blank" rel="noopener noreferrer">Comparar em ${searchProvider.label}</a>` : ""}
       </span>
     </li>
   `).join("");
   $("#subtotal").textContent = currency.format(subtotal);
   $("#adjustment").textContent = currency.format(adjustment);
   $("#total").textContent = currency.format(total);
+  searchProviderNote.textContent = searchProvider.description;
 
   const check = assessConfiguration();
   if (check.problems.length) {
@@ -520,6 +540,7 @@ function wrapPdfText(text, maxLength) {
 
 function makePdfDocument(customerName, note) {
   const chosen = chosenProducts();
+  const searchProvider = selectedSearchProvider();
   const subtotal = chosen.reduce((sum, { product }) => sum + product.price, 0);
   const margin = Number(marginSelect.value);
   const adjustment = subtotal * (margin / 100);
@@ -554,13 +575,14 @@ function makePdfDocument(customerName, note) {
     annotations.push({ x1: 60, y1: linkY - 3, x2: 525, y2: linkY + 10, url });
   };
 
-  addText("PCBuild Orca - Orcamento de computador", 19, 50, "0.03 0.42 0.32");
+  addText("224do25 - Orcamento de computador", 19, 50, "0.03 0.47 0.82");
   addText(`Cliente: ${customerName || "Nao informado"}    Data: ${date}`, 11);
+  addText(`Pesquisa de precos: ${searchProvider.label}`, 10);
   if (note) {
     wrapPdfText(`Observacao: ${note}`, 82).forEach((line) => addText(line, 10));
   }
   addBlank(8);
-  addText("Componentes selecionados", 14, 50, "0.03 0.42 0.32");
+  addText("Componentes selecionados", 14, 50, "0.03 0.47 0.82");
 
   chosen.forEach(({ categoryId, label, product, searchable }) => {
     addText(`${label}: ${product.name} - ${currency.format(product.price)}`, 9);
@@ -568,7 +590,7 @@ function makePdfDocument(customerName, note) {
       wrapPdfText(`  ${specification}`, 88).forEach((line) => addText(line, 8, 63, "0.35 0.4 0.47"));
     });
     if (searchable) {
-      addLink("Comparar ofertas atuais no Google Shopping", googleShoppingLink(product));
+      addLink(`Comparar ofertas em ${searchProvider.label}`, productSearchLink(product));
     }
     addBlank(3);
   });
@@ -576,9 +598,9 @@ function makePdfDocument(customerName, note) {
   addBlank(4);
   addText(`Subtotal: ${currency.format(subtotal)}`, 11);
   addText(`Margem comercial (${margin}%): ${currency.format(adjustment)}`, 11);
-  addText(`TOTAL: ${currency.format(total)}`, 16, 50, "0.03 0.42 0.32");
+  addText(`TOTAL: ${currency.format(total)}`, 16, 50, "0.86 0.15 0.1");
   addBlank(10);
-  addText(check.problems.length ? "Compatibilidade: revisar configuracao" : "Compatibilidade: configuracao compativel", 12, 50, check.problems.length ? "0.72 0.19 0.19" : "0.03 0.42 0.32");
+  addText(check.problems.length ? "Compatibilidade: revisar configuracao" : "Compatibilidade: configuracao compativel", 12, 50, check.problems.length ? "0.86 0.15 0.1" : "0.03 0.47 0.82");
   (check.problems.length ? check.problems : check.notices).forEach((message) => {
     wrapPdfText(message, 90).forEach((line) => addText(`- ${line}`, 9));
   });
@@ -746,6 +768,7 @@ builder.addEventListener("click", (event) => {
   }
 });
 marginSelect.addEventListener("change", updateBudget);
+searchProviderSelect.addEventListener("change", updateBudget);
 $("#reset-config").addEventListener("click", resetConfiguration);
 $("#download-budget").addEventListener("click", downloadBudgetPdf);
 $("#client-form").addEventListener("submit", (event) => {
